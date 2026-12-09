@@ -78,5 +78,12 @@
                 android:onClick="onClickToEuros"
                 android:text="@string/button_to_euros" />
         </LinearLayout>
+        <!-- Pie de página: muestra el ratio y la fecha obtenidos del servidor -->
+        <TextView
+            android:id="@+id/textViewRate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="@string/rate_default" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

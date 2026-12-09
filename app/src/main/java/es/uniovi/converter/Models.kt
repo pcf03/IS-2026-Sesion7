@@ -51,3 +51,9 @@ object RetrofitClient {
         retrofit.create(ExchangeRateApi::class.java)
     }
 }
+
+    // Agrupa el ratio y la fecha en que se obtuvo, para mostrarlos juntos
+    data class RateInfo(
+        val rate: Double,
+        val date: String
+    )

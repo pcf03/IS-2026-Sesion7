@@ -7,4 +7,6 @@
     <!-- Textos de los botones -->
     <string name="button_to_dollars">To Dollars</string>
     <string name="button_to_euros">To Euros</string>
+    <!-- Texto del pie de página mientras no ha llegado el ratio real -->
+    <string name="rate_default">1 € = 1.16 $ (valor por defecto)</string>
 </resources>

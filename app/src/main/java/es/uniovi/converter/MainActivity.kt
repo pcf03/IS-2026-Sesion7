@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.widget.TextView
 
 class MainActivity : AppCompatActivity() {
 
@@ -30,6 +31,15 @@ class MainActivity : AppCompatActivity() {
 
         editTextEuros = findViewById(R.id.editTextEuros)
         editTextDollars = findViewById(R.id.editTextDollars)
+
+        // Referencia al TextView del pie de página
+        val textViewRate = findViewById<TextView>(R.id.textViewRate)
+
+        // Nos "suscribimos" al LiveData: esta lambda se ejecuta cada vez que rateInfo cambia,
+        // y también al girar la pantalla (así el pie se repinta solo con el valor guardado)
+        viewModel.rateInfo.observe(this) { info ->
+            textViewRate.text = "1 € = ${info.rate} $ (${info.date})"
+        }
 
         // Pedimos al ViewModel que descargue el ratio (si ya lo hizo, no repite nada)
         viewModel.fetchExchangeRate()
