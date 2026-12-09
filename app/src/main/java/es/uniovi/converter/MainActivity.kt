@@ -9,6 +9,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -36,6 +38,43 @@ class MainActivity : AppCompatActivity() {
         // Enlazamos las variables con las cajas del XML mediante su id
         editTextEuros = findViewById(R.id.editTextEuros)
         editTextDollars = findViewById(R.id.editTextDollars)
+        // Al arrancar la pantalla, pedimos el ratio real al servicio web
+        fetchExchangeRate()
+    }
+
+    // Pide el ratio EUR->USD al servicio web y actualiza euroToDollar
+    private fun fetchExchangeRate() {
+        // Crea una corutina atada al ciclo de vida de esta Activity:
+        // si la Activity se destruye, la corutina se cancela sola
+        lifecycleScope.launch {
+            try {
+                // PETICIÓN: GET https://api.frankfurter.app/latest?from=EUR&to=USD&amount=1.0
+                // Aquí la corutina se SUSPENDE y el hilo principal queda libre para la pantalla
+                val response = RetrofitClient.api.convert("EUR", "USD", 1.0)
+
+                // RESPUESTA: el JSON ya convertido a objeto ExchangeRateResponse (o null si falló)
+                val body = response.body()
+
+                // Si el servidor contestó con error (404, 500...) o sin cuerpo, lo anotamos y salimos
+                if (!response.isSuccessful || body == null) {
+                    Log.e("MainActivity", "Error al obtener el cambio: ${response.code()}")
+                    return@launch
+                }
+
+                // Guardamos el ratio real (rates.USD, p. ej. 1.0935).
+                // Estamos de vuelta en el hilo principal, así que es seguro tocar la interfaz
+                euroToDollar = body.rates.USD
+                Toast.makeText(
+                    this@MainActivity,
+                    "Cambio actualizado: $euroToDollar",
+                    Toast.LENGTH_SHORT
+                ).show()
+                Log.d("MainActivity", "Cambio actualizado: $euroToDollar")
+            } catch (e: Exception) {
+                // Sin conexión, timeout, JSON inesperado...
+                Log.e("MainActivity", "Excepción al obtener el cambio", e)
+            }
+        }
     }
 
     // Lo llama el botón "To Dollars" (android:onClick="onClickToDollars")
